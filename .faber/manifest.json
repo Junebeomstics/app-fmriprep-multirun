@@ -10,7 +10,7 @@
     "output_spaces": { "id": "output_spaces", "type": "string", "placeholder": "fsaverage6 T1w", "advanced": false,
                        "desc": "Value passed to fmriprep --output-spaces (space-separated).", "default": "fsaverage6 T1w" },
     "nprocs": { "id": "nprocs", "type": "number", "placeholder": "16", "advanced": true, "desc": "fmriprep --nprocs", "default": 16 },
-    "mem_gb": { "id": "mem_gb", "type": "number", "placeholder": "90", "advanced": true, "desc": "fmriprep --mem-mb in GB", "default": 90 }
+    "mem_gb": { "id": "mem_gb", "type": "number", "placeholder": "26", "advanced": true, "desc": "fmriprep --mem-mb in GB", "default": 26 }
   },
   "inputs": [
     { "id": "t1w", "datatype": "neuro/anat/t1w", "datatype_tags": [], "optional": false, "multi": false, "advanced": false },

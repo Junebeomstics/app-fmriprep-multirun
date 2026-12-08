@@ -3,5 +3,5 @@
   "bold": ["../task/run1dataset/bold.nii.gz", "../task/run2dataset/bold.nii.gz"],
   "output_spaces": "fsaverage6 T1w",
   "nprocs": 16,
-  "mem_gb": 90
+  "mem_gb": 26
 }
