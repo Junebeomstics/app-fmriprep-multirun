@@ -1,0 +1,7 @@
+{
+  "t1": "../task/t1dataset/t1.nii.gz",
+  "bold": ["../task/run1dataset/bold.nii.gz", "../task/run2dataset/bold.nii.gz"],
+  "output_spaces": "fsaverage6 T1w",
+  "nprocs": 16,
+  "mem_gb": 90
+}

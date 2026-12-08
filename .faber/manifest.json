@@ -1,0 +1,23 @@
+{
+  "name": "fMRIPrep 25.2.8 - all runs of one subject",
+  "github": "Junebeomstics/app-fmriprep-multirun",
+  "github_branch": "main",
+  "desc": "Runs fMRIPrep 25.2.8 (with FreeSurfer recon-all) once on every BOLD run of a subject, so all runs share one anatomical workflow. Outputs the full fMRIPrep derivatives directory.",
+  "projects": ["6b18748c0931a8a2422938d7"],
+  "config": {
+    "t1": { "type": "input", "file_id": "t1", "input_id": "t1w" },
+    "bold": { "type": "input", "file_id": "bold", "input_id": "fmri" },
+    "output_spaces": { "id": "output_spaces", "type": "string", "placeholder": "fsaverage6 T1w", "advanced": false,
+                       "desc": "Value passed to fmriprep --output-spaces (space-separated).", "default": "fsaverage6 T1w" },
+    "nprocs": { "id": "nprocs", "type": "number", "placeholder": "16", "advanced": true, "desc": "fmriprep --nprocs", "default": 16 },
+    "mem_gb": { "id": "mem_gb", "type": "number", "placeholder": "90", "advanced": true, "desc": "fmriprep --mem-mb in GB", "default": 90 }
+  },
+  "inputs": [
+    { "id": "t1w", "datatype": "neuro/anat/t1w", "datatype_tags": [], "optional": false, "multi": false, "advanced": false },
+    { "id": "fmri", "datatype": "neuro/func/task", "datatype_tags": [], "optional": false, "multi": true, "advanced": false }
+  ],
+  "outputs": [
+    { "id": "fmriprep", "desc": "fMRIPrep derivatives (incl. sourcedata/freesurfer) for all runs.", "datatype": "neuro/fmriprep",
+      "datatype_tags": ["fmriprep-25.2.8"], "archive": true, "output_on_root": true }
+  ]
+}

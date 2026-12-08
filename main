@@ -1,0 +1,40 @@
+#!/bin/bash
+#PBS -l nodes=1:ppn=16,vmem=96gb,walltime=96:00:00
+#PBS -N fmriprep-multirun
+# fMRIPrep 25.2.8 on all BOLD runs of one subject in a single call (recon-all included).
+set -euo pipefail
+set -x
+
+IMG=docker://nipreps/fmriprep:25.2.8
+NPROCS=$(jq -r '.nprocs // 16' config.json)
+MEM_GB=$(jq -r '.mem_gb // 90' config.json)
+SPACES=$(jq -r '.output_spaces // "fsaverage6 T1w"' config.json)
+
+export SINGULARITYENV_TEMPLATEFLOW_HOME=$PWD/templateflow
+mkdir -p templateflow
+
+[ -z "${FREESURFER_LICENSE:-}" ] && echo "FREESURFER_LICENSE is not set on this resource" && exit 1
+echo "$FREESURFER_LICENSE" > license.txt
+
+rm -rf bids
+singularity exec -e "$IMG" python3 make_bids.py config.json bids
+SUB=$(cat bids/.subject)
+
+WORK=$PWD/work
+if [ -n "${SLURM_JOB_ID:-}" ] && [ -d "/scratch/$USER/job_$SLURM_JOB_ID" ]; then
+    WORK=/scratch/$USER/job_$SLURM_JOB_ID/work
+fi
+mkdir -p "$WORK" out
+
+singularity exec -e -B "$PWD/license.txt:/opt/license.txt" "$IMG" \
+    fmriprep "$PWD/bids" "$PWD/out" participant \
+    --participant-label "$SUB" \
+    --fs-license-file /opt/license.txt \
+    --output-spaces $SPACES \
+    --nprocs "$NPROCS" --omp-nthreads 4 --mem-mb $((MEM_GB * 1000)) \
+    -w "$WORK" --skip-bids-validation --notrack
+
+grep -q . <(ls out/sub-"$SUB"/ses-*/func/*desc-confounds_timeseries.tsv 2>/dev/null) || { echo "no fMRIPrep func outputs"; exit 1; }
+rm -rf fmriprep
+mv out fmriprep
+rm -rf "$WORK"
